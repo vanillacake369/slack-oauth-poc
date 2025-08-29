@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slack OAuth 관리자 페이지</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #4A154B;
+            border-bottom: 3px solid #4A154B;
+            padding-bottom: 10px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .test-section {
+            background-color: #fff3cd;
+            border-color: #ffc107;
+        }
+        .status-section {
+            background-color: #e7f3ff;
+            border-color: #007bff;
+        }
+        .config-section {
+            background-color: #e8f5e8;
+            border-color: #4CAF50;
+        }
+        button {
+            background-color: #4A154B;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        button:hover {
+            background-color: #3c1040;
+        }
+        .test-button {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        .test-button:hover {
+            background-color: #e0a800;
+        }
+        .danger-button {
+            background-color: #dc3545;
+        }
+        .danger-button:hover {
+            background-color: #c82333;
+        }
+        .success-button {
+            background-color: #28a745;
+        }
+        .success-button:hover {
+            background-color: #218838;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        code {
+            background-color: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        .quick-test {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-ok {
+            background-color: #28a745;
+        }
+        .status-error {
+            background-color: #dc3545;
+        }
+        .status-unknown {
+            background-color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ Slack OAuth 관리자 페이지</h1>
+        
+        <div class="section status-section">
+            <h3>📊 시스템 상태</h3>
+            <table>
+                <tr>
+                    <td><strong>OAuth 서비스</strong></td>
+                    <td><span class="status-indicator status-ok"></span>정상</td>
+                </tr>
+                <tr>
+                    <td><strong>Slack API 연결</strong></td>
+                    <td><span class="status-indicator status-unknown"></span>테스트 필요</td>
+                </tr>
+                <tr>
+                    <td><strong>토큰 저장소</strong></td>
+                    <td><span class="status-indicator status-unknown"></span>구현 예정</td>
+                </tr>
+                <tr>
+                    <td><strong>웹훅 상태</strong></td>
+                    <td><span class="status-indicator status-unknown"></span>확인 필요</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section config-section">
+            <h3>⚙️ 현재 설정</h3>
+            <table>
+                <tr>
+                    <td><strong>환경</strong></td>
+                    <td><code>development</code></td>
+                </tr>
+                <tr>
+                    <td><strong>OAuth URL</strong></td>
+                    <td><code>/oauth/slack/authorize</code></td>
+                </tr>
+                <tr>
+                    <td><strong>콜백 URL</strong></td>
+                    <td><code>/oauth/slack/callback</code></td>
+                </tr>
+                <tr>
+                    <td><strong>모킹 URL</strong></td>
+                    <td><code>/oauth/slack/mock</code></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section test-section">
+            <h3>🧪 빠른 테스트</h3>
+            <p>다양한 OAuth 시나리오를 빠르게 테스트해볼 수 있습니다.</p>
+            
+            <div class="quick-test">
+                <form action="/oauth/slack/mock/callback" method="post" style="margin: 0;">
+                    <input type="hidden" name="mockType" value="success">
+                    <button type="submit" class="test-button success-button" style="width: 100%;">
+                        ✅ 성공 케이스
+                    </button>
+                </form>
+
+                <form action="/oauth/slack/mock/callback" method="post" style="margin: 0;">
+                    <input type="hidden" name="mockType" value="denied">
+                    <button type="submit" class="test-button danger-button" style="width: 100%;">
+                        ❌ 권한 거부
+                    </button>
+                </form>
+
+                <form action="/oauth/slack/mock/callback" method="post" style="margin: 0;">
+                    <input type="hidden" name="mockType" value="invalid_client">
+                    <button type="submit" class="test-button danger-button" style="width: 100%;">
+                        🚫 잘못된 클라이언트
+                    </button>
+                </form>
+
+                <form action="/oauth/slack/mock/callback" method="post" style="margin: 0;">
+                    <input type="hidden" name="mockType" value="unknown_error">
+                    <button type="submit" class="test-button danger-button" style="width: 100%;">
+                        ❓ 알 수 없는 오류
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>🔧 개발자 도구</h3>
+            <div style="margin: 15px 0;">
+                <a href="/oauth/slack/authorize" target="_blank">
+                    <button>🌐 실제 OAuth 테스트</button>
+                </a>
+                <a href="/oauth/slack/mock">
+                    <button class="test-button">🎭 모킹 페이지</button>
+                </a>
+                <button onclick="window.location.reload()">🔄 페이지 새로고침</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>📋 OAuth 플로우 가이드</h3>
+            <ol>
+                <li><strong>인증 시작:</strong> <code>/oauth/slack/authorize</code> 엔드포인트 호출</li>
+                <li><strong>Slack 리다이렉트:</strong> 사용자가 Slack에서 권한 승인</li>
+                <li><strong>콜백 처리:</strong> <code>/oauth/slack/callback</code>에서 인증 코드 수신</li>
+                <li><strong>토큰 교환:</strong> 인증 코드를 액세스 토큰으로 교환</li>
+                <li><strong>토큰 저장:</strong> 향후 API 호출을 위해 토큰 저장</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h3>📚 유용한 링크</h3>
+            <div style="margin: 15px 0;">
+                <a href="https://api.slack.com/authentication/oauth-v2" target="_blank">
+                    <button>📖 Slack OAuth 문서</button>
+                </a>
+                <a href="https://api.slack.com/apps" target="_blank">
+                    <button>🔧 Slack App 관리</button>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

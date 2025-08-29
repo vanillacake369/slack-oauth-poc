@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slack OAuth 인증 실패</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .error-header {
+            text-align: center;
+            color: #dc3545;
+            margin-bottom: 30px;
+        }
+        .error-icon {
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+        .error-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #dc3545;
+            border-radius: 5px;
+            background-color: #f8d7da;
+        }
+        .mock-badge {
+            background-color: #ffc107;
+            color: #212529;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .solution-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #007bff;
+            border-radius: 5px;
+            background-color: #d1ecf1;
+        }
+        button {
+            background-color: #4A154B;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        button:hover {
+            background-color: #3c1040;
+        }
+        .retry-button {
+            background-color: #28a745;
+        }
+        .retry-button:hover {
+            background-color: #218838;
+        }
+        code {
+            background-color: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="error-header">
+            <div class="error-icon">❌</div>
+            <h1>Slack OAuth 인증 실패
+                <span th:if="${isMock}" class="mock-badge">MOCK</span>
+            </h1>
+            <p>OAuth 인증 과정에서 문제가 발생했습니다.</p>
+        </div>
+
+        <div class="error-section">
+            <h3>🚨 오류 정보</h3>
+            <p><strong>오류 코드:</strong> <code th:text="${error}"></code></p>
+            <p><strong>오류 메시지:</strong> <span th:text="${errorMessage}"></span></p>
+        </div>
+
+        <div class="solution-section">
+            <h3>💡 해결 방법</h3>
+            <div th:switch="${error}">
+                <div th:case="'access_denied'">
+                    <p>사용자가 권한 요청을 거부했습니다.</p>
+                    <ul>
+                        <li>다시 시도하여 권한을 허용해주세요</li>
+                        <li>앱에서 요청하는 권한이 적절한지 확인하세요</li>
+                        <li>워크스페이스 관리자에게 앱 설치 권한을 요청하세요</li>
+                    </ul>
+                </div>
+                <div th:case="'invalid_client'">
+                    <p>클라이언트 정보가 올바르지 않습니다.</p>
+                    <ul>
+                        <li>Client ID와 Client Secret이 정확한지 확인하세요</li>
+                        <li>Slack 앱 설정에서 OAuth 설정을 다시 확인하세요</li>
+                        <li>리다이렉트 URI가 정확히 등록되어 있는지 확인하세요</li>
+                    </ul>
+                </div>
+                <div th:case="'invalid_code'">
+                    <p>인증 코드가 유효하지 않습니다.</p>
+                    <ul>
+                        <li>인증 과정을 처음부터 다시 시작하세요</li>
+                        <li>코드가 이미 사용되었거나 만료되었을 수 있습니다</li>
+                    </ul>
+                </div>
+                <div th:case="'expired_code'">
+                    <p>인증 코드가 만료되었습니다.</p>
+                    <ul>
+                        <li>인증 코드는 10분간만 유효합니다</li>
+                        <li>처음부터 다시 인증을 진행하세요</li>
+                    </ul>
+                </div>
+                <div th:case="*">
+                    <p>예상치 못한 오류가 발생했습니다.</p>
+                    <ul>
+                        <li>잠시 후 다시 시도해보세요</li>
+                        <li>문제가 지속되면 관리자에게 문의하세요</li>
+                        <li>네트워크 연결 상태를 확인하세요</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="/oauth/slack/authorize">
+                <button class="retry-button">🔄 다시 시도</button>
+            </a>
+            <a href="/oauth/slack/mock">
+                <button>🔙 테스트 페이지로 돌아가기</button>
+            </a>
+            <a href="/oauth/slack/admin">
+                <button>⚙️ 관리자 페이지</button>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

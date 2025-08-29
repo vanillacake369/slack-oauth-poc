@@ -1,0 +1,8 @@
+# Slack SDK
+slack:
+  token: ${SLACK_TOKEN:12345}
+  oauth:
+    client-id: ${SLACK_CLIENT_ID:12345}
+    client-secret: ${SLACK_CLIENT_SECRET:12345}
+    redirect-uri: ${SLACK_REDIRECT_URI:12345}
+    scope: incoming-webhook,commands,chat:write
